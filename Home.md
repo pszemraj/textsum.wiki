@@ -16,5 +16,6 @@ This is a WIP
 
 The package can be installed using pip:
 
-Copy code
+```bash
 pip install git+https://github.com/pszemraj/textsum.git
+```
