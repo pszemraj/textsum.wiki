@@ -4,6 +4,10 @@ Welcome to the Inference Parameters wiki page! This page will give you an overvi
 
 By understanding how these parameters work and how to adjust them, you will be able to tune the inference of the model for your specific use case and achieve the best possible results. 
 
+## Pre-requisite
+
+If you are new to generating text with transformers/neural networks, I recommend reading [this blog post on the topic](https://huggingface.co/blog/how-to-generate) from huggingface to get the background knowledge. The below will be much easier to understand afterward.
+
 ## Parameters 
 
 * "min_length": This parameter controls the minimum length of the generated summary. If set to a higher value, it will ensure that the generated summary is of a certain length, but it may also result in longer and less concise summaries.
