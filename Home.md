@@ -18,8 +18,10 @@ _This is a WIP_
 
 ## Installation
 
-The package can be installed using `pip`:
+The package can be installed using `pip` from pypi:
 
 ```bash
-pip install git+https://github.com/pszemraj/textsum.git
+pip install textsum
 ```
+
+See the README for more details/options.
