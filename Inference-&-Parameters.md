@@ -1,6 +1,6 @@
 # Inference and Parameters 
 
-Welcome to the Inference Parameters wiki page! This page will give you an overview of the various parameters that are used to control the behavior of the HuggingFace Transformer's inference model. These parameters can have a significant impact on the quality of the generated summary as well as on the computational cost of the inference process. 
+Welcome to the Inference Parameters wiki page! This page will give you an overview of the various parameters used to control the behavior of the HuggingFace Transformers model used for inference in summarization. These parameters can have a _significant_ impact on the quality of the generated summary and the computational cost of the inference process. 
 
 By understanding how these parameters work and how to adjust them, you will be able to tune the inference of the model for your specific use case and achieve the best possible results. 
 
@@ -10,16 +10,18 @@ If you are new to generating text with transformers/neural networks, I recommend
 
 ## Parameters 
 
-* "min_length": This parameter controls the minimum length of the generated summary. If set to a higher value, it will ensure that the generated summary is of a certain length, but it may also result in longer and less concise summaries.
-* "max_length": This parameter controls the maximum length of the generated summary. If set to a lower value, it will ensure that the generated summary is more concise, but it may also result in summaries that are too short and do not contain all the important information.
-* "no_repeat_ngram_size": This parameter controls the number of consecutive words that cannot be repeated in the generated summary. If set to a higher value, it will reduce the chances of the generated summary repeating the same words, but it may also make the summary less fluent.
-* "encoder_no_repeat_ngram_size": This parameter controls the number of consecutive words in the input text that cannot be repeated in the generated summary. If set to a higher value, it will ensure that the generated summary is more diverse but may also make it less fluent.
-* "repetition_penalty": This parameter controls the penalty applied when a repeated word is generated. If set to a higher value, it will increase the chances of the generated summary being more unique but may also make it less fluent.
-* "num_beams": This parameter controls the number of beams used during beam search decoding. A higher value will result in more diverse outputs but it will also increase the computational cost of running inference.
-* "num_beam_groups": This parameter controls the number of beam groups used during beam search decoding. A higher value will result in more diverse outputs but it will also increase the computational cost of running inference.
-* "length_penalty": This parameter controls the penalty applied on longer sequences during beam search decoding. A higher value will result in more concise outputs, but it may also sacrifice the completeness of the summary.
-* "early_stopping": This parameter controls whether to stop decoding early when the generated summary reaches a certain length. If set to true, it will save computation time, but it may also result in incomplete summaries.
-* "do_sample": This parameter controls whether to use sampling during decoding or not. If set to true, it will result in more diverse outputs but it will also increase the computational cost of running inference.
+* `min_length`: This parameter controls the minimum length of the generated summary. Setting it to a higher value will ensure that the generated summary is of a certain length but may result in longer and less concise summaries.
+* `max_length`: This parameter controls the maximum length of the generated summary. Setting it to a lower value will ensure that the generated summary is more concise but may also result in summaries that are too short and do not contain all the important information.
+* `no_repeat_ngram_size`: This parameter controls the number of consecutive words that will not be repeated in the generated summary. If set to a higher value, it will reduce the chances of the generated summary repeating the same words, but it may also make the summary less fluent.
+* `encoder_no_repeat_ngram_size`: This parameter controls the number of consecutive words in the input text that will not be repeated in the generated summary. Setting it to a higher value will make the generated summary more varied but may also make it less fluent.
+* `repetition_penalty`: This parameter controls the penalty applied when a repeated word is generated. Setting it to a higher value will increase the chances that the generated summary will be more unique but may also make it less fluent.
+* `num_beams`: This parameter controls the number of beams used during beam search decoding. A higher value will result in a "better" summary (_and also typically more grammatically correct and factually accurate_) but will also increase the computational cost of running the inference. **This is probably the most important parameter that controls the computational intensity & quality (_after the two `no_repeat_ngram_size` params are set)**.
+* `num_beam_groups`: This parameter controls the number of beam groups used during beam search decoding. A higher value will result in more diverse outputs and increase the computational cost of running the inference.
+* `length_penalty`: This parameter controls the penalty applied to longer sequences during beam search decoding. A higher value will result in more concise output but may sacrifice "completeness" of the summary.
+* early_stopping: This parameter controls whether to stop decoding early when the generated summary reaches a certain length. If set to true, it will save computation time but may result in incomplete summaries.
+* `do_sample`: This parameter controls whether or not to use sampling during decoding. If set to true, it will result in more diverse output as it will be **sampled** from a distribution. This also means it will likely be less factually accurate. **You can only generate text/decode from the model by one method at a time.** If you set this to true, it will use sampling **instead of beam search** and will probably give much worse results.[^1] 
+
+[^1]: Whether this increases/decreases computational cost relative to beam search depends on how many beams you use. This has not been explored in this repo - if you do so, please let me know!
 
 ## Default Parameters 
 
@@ -41,6 +43,29 @@ The default model is `pszemraj/long-t5-tglobal-base-16384-book-summary`, and the
 ```
 
 These parameters should be fairly generalizable to other models but can be updated/reset with the `set_inference_params()` method of the `Summarizer` class.
+
+---
+
+
+## Other Methods of generating text 
+
+This repo supports the "beam search" method of decoding from the language model at the time of writing. Several other methods are worth knowing about (_with applications outside of summarization_), listed below. If you find any others useful in your work/summarization application, open an issue or PR, and we can discuss integration!
+
+Decoding methods, [listed in the transformers 4.25.x documentation](https://huggingface.co/docs/transformers/v4.25.1/en/main_classes/text_generation#transformers.GenerationMixin):
+
+1. **Greedy decoding**: This method simply chooses the most likely next token at each step, without considering alternative options. It is fast and often produces good results, but can get stuck in local optima and may not produce diverse outputs. It is used by calling greedy_search() with num_beams=1 and do_sample=False.
+
+1. **Contrastive search**: This method generates multiple candidates and then ranks them based on a contrastive loss function rather than by likelihood. It can produce more diverse results than greedy decoding, but is more computationally expensive. It is used by calling contrastive_search() with penalty_alpha>0 and top_k>1.
+
+1. **Multinomial sampling**: This method samples randomly from the probability distribution at each step, rather than choosing the most likely token. It can produce more diverse outputs than greedy decoding, but is less likely to produce high-quality outputs. It is used by calling sample() with num_beams=1 and do_sample=True.
+
+1. **Beam search decoding**: This method generates several candidates at each step but keeps only the k most likely ones (where k is the beam size). It is more computationally expensive than greedy decoding, but can produce better results by considering alternative options. It is used by calling beam_search() with num_beams>1 and do_sample=False. **This is the default used by this repo.**
+
+1. **Beam search with multinomial sampling**: This method combines beam search with multinomial sampling, generating multiple candidates at each step but keeping only the k most likely. It can produce more diverse outputs than beam-search decoding, but is less likely to produce high-quality outputs. It is used by calling beam_sample() with num_beams>1 and do_sample=True.
+
+1. **Multiple beam search decoding**: This method generates multiple beam groups, each with its own beam search, and then combines the outputs. It can produce more diverse outputs than beam search decoding. It is used by calling group_beam_search() when num_beams>1 and num_beam_groups>1.
+
+1. **Constrained beam search decoding**: This method uses beam search with the added restriction that certain words or word strings must appear in the generated output. It can produce output that follows certain guidelines or rules better. It is called the constrained_beam_search() function when constraints!=None or force_words_ids!=None.
 
 ---
 
