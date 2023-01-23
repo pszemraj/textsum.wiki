@@ -44,10 +44,32 @@ The default model is `pszemraj/long-t5-tglobal-base-16384-book-summary`, and the
 
 These parameters should be fairly generalizable to other models but can be updated/reset with the `set_inference_params()` method of the `Summarizer` class.
 
+### How to make it less computationally intensive?
+
+Here is a _very general_ guide to reducing the computational intensity while attempting to preserve summary quality. 
+
+
+1. Adjust the `num_beams` parameter. A higher value will result in a "better" summary and increase the computational cost of running the inference. You can set this to a lower value to reduce the computational cost while maintaining a good summary quality as much as possible.
+    - if adjusting the default parameters/model, you can try `num_beams=2` then `num_beams=1`
+
+1. Adjust the `num_beam_groups` parameter (_if you set it to be higher than 1.._). A higher value will result in more diverse results, but will also increase the computational cost of running the inference. You can set this to a lower value to reduce the computational cost while maintaining a good summary quality as much as possible.
+
+1. Adjust the `repetition_penalty` parameter. Decrease the repetition penalty parameter. This will cause the summaries to be potentially more repetitive but will decrease the computational cost. Additionally, you may get "free wins" here, as this can be redundant with the `no_repeat_ngram_size` parameters depending on their values.
+
+1. Try increasing the `no_repeat_ngram_size` and `encoder_no_repeat_ngram_size` parameters to higher values. Similarly to the repetition penalty, this will allow the model to repeat larger groups of n-grams and/or repeat larger groups of n-grams verbatim from the source text.
+
+1. Adjust the `length_penalty` parameter to be closer to 1. Smaller values below one result in more concise output but may sacrifice the "completeness" of the summary (_in addition to increasing the computational cost_).
+
+1. Adjust the `early_stopping` parameter (_if not set to `True` per default_). Setting it to true will save computation time but may result in incomplete summaries.
+
+The order in which you adjust the parameters is important, and this is a general guide. Depending on the domain, you may see variations to the above.
+
+It is also important to note that during this process, you should also keep an eye on the quality of the summary generated **for the same input text** to benchmark any decrease in performance.
+
 ---
 
 
-## Other Methods of generating text 
+## Other Methods of Text Generation
 
 This repo supports the "beam search" method of decoding from the language model at the time of writing. Several other methods are worth knowing about (_with applications outside of summarization_), listed below. If you find any others useful in your work/summarization application, open an issue or PR, and we can discuss integration!
 
