@@ -10,9 +10,10 @@ It was originally built as an extension/generalization of the [document summariz
 
 ## Contents
 
-The wiki's purpose will include documentation on how to _practically_ use transformer models for summarization, what the parameters do, and how to increase performance. 
+The wiki's purpose is to document how to _practically_ use transformer models for summarization, what the parameters do, and how to improve performance. 
 
 1. [inference parameters](https://github.com/pszemraj/textsum/wiki/Inference-&-Parameters) - what do they do, what values to use.
+2. [Examples and demos](https://github.com/pszemraj/textsum/wiki/Examples-and-Demos) - A (small) list of demos and examples.
 
 _This is a WIP_
 
@@ -24,4 +25,4 @@ The package can be installed using `pip` from pypi:
 pip install textsum
 ```
 
-See the README for more details/options.
+Please have a look at the README for more details/options.
