@@ -71,19 +71,21 @@ It is also important to note that during this process, you should also keep an e
 
 ## Other Methods of Text Generation
 
-This repo supports the "beam search" method of decoding from the language model at the time of writing. Several other methods are worth knowing about (_with applications outside of summarization_), listed below. If you find any others useful in your work/summarization application, open an issue or PR, and we can discuss integration!
+This repo supports the "beam search" method of decoding from the language model at the time of writing. Several other methods are worth knowing about (_with applications outside of summarization_), listed below. If you find others useful in your work/summarization application[^2], open an issue or PR, and we can discuss integration!
 
-Decoding methods, [listed in the transformers 4.25.x documentation](https://huggingface.co/docs/transformers/v4.25.1/en/main_classes/text_generation#transformers.GenerationMixin):
+[^2]: According to [the repo](https://github.com/yxuansu/SimCTG) and [a recent paper](https://arxiv.org/abs/2210.14140), **contrastive search** may be applicable/better than beam search for summarization. If this is validated, will add it to the repo! (_WIP - progress may be slow_)
 
-1. **Greedy decoding**: This method simply chooses the most likely next token at each step, without considering alternative options. It is fast and often produces good results, but can get stuck in local optima and may not produce diverse outputs. It is used by calling greedy_search() with num_beams=1 and do_sample=False.
+Decoding methods, [listed in the transformers documentation](https://huggingface.co/docs/transformers/generation_strategies#text-generation-strategies):
 
-1. **Contrastive search**: This method generates multiple candidates and then ranks them based on a contrastive loss function rather than by likelihood. It can produce more diverse results than greedy decoding, but is more computationally expensive. It is used by calling contrastive_search() with penalty_alpha>0 and top_k>1.
+1. **Greedy decoding**: This method chooses the most likely next token at each step without considering alternative options. It is fast and often produces good results, but it can get stuck in local optima and may not produce diverse outputs. It is used by calling greedy_search() with num_beams=1 and do_sample=False.
 
-1. **Multinomial sampling**: This method samples randomly from the probability distribution at each step, rather than choosing the most likely token. It can produce more diverse outputs than greedy decoding, but is less likely to produce high-quality outputs. It is used by calling sample() with num_beams=1 and do_sample=True.
+1. **Contrastive search**: This method generates multiple candidates and then ranks them based on a contrastive loss function rather than by likelihood. It can produce more diverse results than greedy decoding but is more computationally expensive. It is used by calling contrastive_search() with penalty_alpha>0 and top_k>1.
 
-1. **Beam search decoding**: This method generates several candidates at each step but keeps only the k most likely ones (where k is the beam size). It is more computationally expensive than greedy decoding, but can produce better results by considering alternative options. It is used by calling beam_search() with num_beams>1 and do_sample=False. **This is the default used by this repo.**
+1. **Multinomial sampling**: This method samples randomly from the probability distribution at each step rather than choosing the most likely token. It can produce more diverse outputs than greedy decoding but is less likely to produce high-quality outputs. It is used by calling sample() with num_beams=1 and do_sample=True.
 
-1. **Beam search with multinomial sampling**: This method combines beam search with multinomial sampling, generating multiple candidates at each step but keeping only the k most likely. It can produce more diverse outputs than beam-search decoding, but is less likely to produce high-quality outputs. It is used by calling beam_sample() with num_beams>1 and do_sample=True.
+1. **Beam search decoding**: This method generates several candidates at each step but keeps only the k most likely ones (where k is the beam size). It is more computationally expensive than greedy decoding but can produce better results by considering alternative options. It is used by calling beam_search() with num_beams>1 and do_sample=False. **This is the default used by this repo.**
+
+1. **Beam search with multinomial sampling**: This method combines beam search with multinomial sampling, generating multiple candidates at each step but keeping only the k most likely. It can produce more diverse outputs than beam-search decoding but is less likely to produce high-quality outputs. It is used by calling beam_sample() with num_beams>1 and do_sample=True.
 
 1. **Multiple beam search decoding**: This method generates multiple beam groups, each with its own beam search, and then combines the outputs. It can produce more diverse outputs than beam search decoding. It is used by calling group_beam_search() when num_beams>1 and num_beam_groups>1.
 
