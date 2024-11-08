@@ -3,7 +3,7 @@
 
 If you have a document longer than your `token_batch_length`, the document will be split into batches of N tokens, and then summarized one by one. The model doesn't "know" about the summaries of the other batches when it is summarizing a given batch (_they are completed independently to limit memory usage_), so reading these multiple 'independent' summaries can be a bit repetitive. 
 
-This is where a secondary model can be used to consolidate (& improve) the results into one holistic summary.
+This is where a secondary step can be used to consolidate (& improve) the results into one holistic summary.
 
 ## Overview of Map-Reduce Summarization
 
@@ -13,7 +13,13 @@ The map-reduce summarization approach consists of two main steps:
 1. **Map**: Split a long document into chunks and summarize each chunk independently.
 2. **Reduce**: Consolidate these individual summaries into a coherent final summary
 
-This approach is useful for handling documents that exceed the context window of the summarization model, while maintaining reasonable memory usage and processing speed.
+This approach is useful for handling documents that exceed the context window of the summarization model, while maintaining reasonable memory usage and processing speed. 
+
+### Why use a new model?
+
+While it may seem intuitive to use the same model for both steps, the "reduce" task is fundamentally different from the initial summarization. Long-context summarization models are great at summarizing large chunks of text, but they're not necessarily the best at combining multiple summarizations - just as a marathon runner may not be the best sprinter.
+
+The [bart-large-summary-map-reduce](https://huggingface.co/pszemraj/bart-large-summary-map-reduce) model is specifically trained for this shorter, more focused task of merging summaries, allowing it to be both more efficient and more effective at this specific task. This keeps memory usage reasonable while maintaining quality results.
 
 ## Using a Map-Reduce Model
 
