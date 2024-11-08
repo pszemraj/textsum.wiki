@@ -29,12 +29,10 @@ pipe = pipeline(
     device_map="auto",
 )
 
-# Input text should be the concatenated summaries from your batches
-summaries = "Summary 1... Summary 2... Summary 3..."
+# Input the concatenated summaries from doc chunks (preferably with \n\n between)
+summaries = "Summary 1...\n\nSummary 2... \n\nSummary 3..."
 
 # Generate consolidated summary
-if torch.cuda.is_available():
-    torch.cuda.empty_cache()
 res = pipe(
     summaries,
     max_new_tokens=512,  # increase up to 1024 if needed
@@ -45,53 +43,45 @@ res = pipe(
 final_summary = res[0]["generated_text"]
 ```
 
-
-## Best Practices
-
-1. **Chunk Size**: Choose an appropriate `token_batch_length` that balances between:
-   - Maintaining context within each chunk
-   - Memory efficiency
-   - Processing speed
-
-2. **Summary Length**: When generating individual summaries, consider the total length of all summaries combined, as they will need to fit within the map-reduce model's context window
-
-3. **Quality Control**: 
-   - Ensure each batch summary captures key information from its chunk
-   - Review the consolidated summary for accuracy and coherence
-   - Adjust generation parameters (like `num_beams` and `max_new_tokens`) based on your specific needs
+BART, the text2text model used for the "reduce" step, supports up to 1024 input tokens. Since the inputs themselves are summaries in this use case, it should rarely (if ever) be an issue.
 
 ## Integration with textsum
 
-The map-reduce consolidation can be integrated into your `textsum` workflow in several ways:
+The map-reduce consolidation can be integrated into the 'output' of a `textsum` workflow easily:
 
-1. **Manual Integration**:
 ```python
 from textsum.summarize import Summarizer
 from transformers import pipeline
 
 # Initialize summarizers
-chunk_summarizer = Summarizer()
+
+chunk_summarizer = Summarizer(token_batch_length=8192)  # default model supports 16384
 reduce_pipe = pipeline(
     "text2text-generation",
     model="pszemraj/bart-large-summary-map-reduce",
-    device_map="auto"
+    device_map="auto",
 )
 
-# Process chunks
-chunk_summaries = []
-for chunk in text_chunks:
-    summary = chunk_summarizer.summarize_string(chunk)
-    chunk_summaries.append(summary)
+text  # load a long string from somewhere
 
-# Consolidate summaries
-combined_summaries = " ".join(chunk_summaries)
+# textsum will automatically split your text into chunks of 8192
+# summarize them, and concatenate them together with "\n\n" in between
+
+combined_summaries = chunk_summarizer.summarize_string(text)
+
+# Consolidate
 final_summary = reduce_pipe(
     combined_summaries,
     max_new_tokens=512,
     num_beams=4,
-    early_stopping=True
+    early_stopping=True,
+    truncation=True,  # bart supports up to 1024 tokens input
 )[0]["generated_text"]
+
+print(final_summary)
 ```
+
+Integration directly into the `textsum` package is possible. If this is something you are interested in, please open an [issue](https://github.com/pszemraj/textsum/issues/new/choose) and let me know!
 
 ## Further Reading
 
