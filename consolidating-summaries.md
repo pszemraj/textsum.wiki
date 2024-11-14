@@ -53,6 +53,10 @@ BART, the text2text model used for the "reduce" step, supports up to 1024 input 
 
 ## Integration with textsum
 
+<a href="https://colab.research.google.com/gist/pszemraj/343998803597e58d221fb0e7badc458d/map-reduce-with-textsum.ipynb">
+  <img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab"/>
+</a>
+
 The map-reduce consolidation can be integrated into the 'output' of a `textsum` workflow easily:
 
 ```python
